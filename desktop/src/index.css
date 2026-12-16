@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg-base: #0F1117;
+  --bg-surface: #181B24;
+  --bg-elevated: #222634;
+  --border-subtle: #2A2F3F;
+  --primary: #10B981;
+  --primary-hover: #059669;
+  --accent-blue: #3B82F6;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --text-primary: #F3F4F6;
+  --text-secondary: #9CA3AF;
+  --text-muted: #6B7280;
+
+  /* Hairline host surface alignment */
+  --ground: #0F1117;
+  --ink: #F3F4F6;
+  --muted: #6B7280;
+  --line: #2A2F3F;
+}
+
+* {
+  box-sizing: border-box;
+  border-color: var(--border-subtle);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sync Hairline active highlight stroke with Mole Emerald on our dark plate */
+[data-hairline="strata"] svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+[data-hairline="strata"] .hi {
+  stroke: #10B981 !important;
+}
+
+[data-hairline="strata"] .dot:not(.m):not(.off) {
+  fill: #10B981 !important;
+  stroke: #10B981 !important;
+}
+
+/* Subtle custom scrollbars for dense inspection lists */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2A2F3F;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3B4258;
+}

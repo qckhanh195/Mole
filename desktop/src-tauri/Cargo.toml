@@ -1,0 +1,37 @@
+[package]
+name = "mole-desktop"
+version = "1.0.0"
+description = "Mole Desktop — Deep clean, uninstall, optimize, analyze disk and monitor your PC"
+authors = ["Mole Contributors"]
+edition = "2021"
+
+[lib]
+name = "mole_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+walkdir = "2.5"
+rayon = "1.10"
+sysinfo = "0.33"
+trash = "5.2"
+chrono = { version = "0.4", features = ["serde"] }
+dirs = "6.0"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"
+
+[dev-dependencies]
+tempfile = "3.16"
+
+[lints.clippy]
+redundant_clone = "warn"
+needless_collect = "warn"
+large_enum_variant = "warn"
+unwrap_used = "warn"

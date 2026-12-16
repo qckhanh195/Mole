@@ -97,3 +97,7 @@ mole_guidelines.md
 # Nix build output symlinks
 /result
 /result-*
+
+target/
+node_modules/
+dist/
