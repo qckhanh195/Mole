@@ -10,7 +10,8 @@ export type ModuleKey =
   | "uninstall"
   | "optimize"
   | "status"
-  | "history";
+  | "history"
+  | "settings";
 
 export interface ScanProgress {
   phase: string;
@@ -111,6 +112,7 @@ export interface InstalledApp {
   uninstallString: string | null;
   source: string;
   estimatedSizeBytes: number;
+  iconDataUrl: string | null;
 }
 
 export interface AppLeftover {

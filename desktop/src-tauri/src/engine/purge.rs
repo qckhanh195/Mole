@@ -104,7 +104,7 @@ fn should_descend(entry: &DirEntry) -> bool {
         return false;
     };
     // Never descend into VCS metadata or already-matched heavy artifact trees
-    if matches!(
+    !matches!(
         name,
         ".git"
             | ".hg"
@@ -115,10 +115,7 @@ fn should_descend(entry: &DirEntry) -> bool {
             | "venv"
             | ".next"
             | ".gradle"
-    ) {
-        return false;
-    }
-    true
+    )
 }
 
 fn compute_days_since_modified(path: &Path) -> u64 {

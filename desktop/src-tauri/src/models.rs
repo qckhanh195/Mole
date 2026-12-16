@@ -141,6 +141,7 @@ pub struct InstalledApp {
     pub uninstall_string: Option<String>,
     pub source: String,
     pub estimated_size_bytes: u64,
+    pub icon_data_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

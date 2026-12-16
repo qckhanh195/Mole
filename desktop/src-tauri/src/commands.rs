@@ -9,7 +9,7 @@ use crate::models::{
     CliBridgeStatus, InstalledApp, InstallerItem, OperationRecord, OptimizeTask,
     OptimizeTaskResult, PurgeArtifact, ScanProgress, SystemStatusSnapshot, WhitelistState,
 };
-use crate::safety::{execute_delete_funnel, generate_run_id, SafetyContext};
+use crate::safety::{execute_delete_funnel, generate_run_id, DeleteOptions, SafetyContext};
 
 #[tauri::command]
 pub async fn scan_clean(
@@ -44,13 +44,15 @@ pub async fn execute_clean_targets(
             let path = PathBuf::from(&req.path);
             let stats = execute_delete_funnel(
                 &ctx,
-                &run_id,
-                &command_name,
                 &path,
-                req.preserve_root,
-                method,
-                dry_run,
-                &whitelist,
+                &DeleteOptions {
+                    run_id: &run_id,
+                    command: &command_name,
+                    preserve_root: req.preserve_root,
+                    method,
+                    dry_run,
+                    whitelist: &whitelist,
+                },
             );
             freed_bytes += stats.freed_bytes;
             processed_items += stats.processed_items;

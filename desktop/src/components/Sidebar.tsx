@@ -57,9 +57,11 @@ export function Sidebar({ active, onSelect, status, cliStatus }: SidebarProps) {
         {/* Brand Header */}
         <div className="flex items-center justify-between px-2 py-2 mb-5">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-[#0F1117] border border-[#2A2F3F] flex items-center justify-center">
-              <div className="w-2.5 h-2.5 rotate-45 bg-[#10B981]" />
-            </div>
+            <img
+              src="./app-icon.png"
+              alt="Mole"
+              className="w-8 h-8 rounded-lg border border-[#2A2F3F] bg-[#0F1117] object-contain p-0.5"
+            />
             <div>
               <div className="text-[15px] font-semibold tracking-tight text-[#F3F4F6] leading-none">
                 Mole

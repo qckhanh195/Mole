@@ -327,7 +327,7 @@ pub fn validate_path_for_deletion(path: &Path, whitelist: &[String]) -> Result<(
             format!("{home_norm}\\appdata\\local"),
             format!("{home_norm}\\appdata\\roaming"),
         ];
-        if protected_exact.iter().any(|p| *p == norm) {
+        if protected_exact.contains(&norm) {
             return Err(MoleError::ProtectedPath {
                 path: display,
                 reason: "User profile root folder itself cannot be removed".into(),
@@ -389,37 +389,33 @@ pub fn measure_path_bytes(path: &Path) -> (u64, u64) {
     (total_bytes, count)
 }
 
+pub struct DeleteOptions<'a> {
+    pub run_id: &'a str,
+    pub command: &'a str,
+    pub preserve_root: bool,
+    pub method: CleanupMethod,
+    pub dry_run: bool,
+    pub whitelist: &'a [String],
+}
+
 /// Central deletion funnel enforcing path guards, whitelist, dry-run parity, Recycle Bin routing, and operations.log.
 pub fn execute_delete_funnel(
     ctx: &SafetyContext,
-    run_id: &str,
-    command: &str,
     target: &Path,
-    preserve_root: bool,
-    method: CleanupMethod,
-    dry_run: bool,
-    whitelist: &[String],
+    opts: &DeleteOptions<'_>,
 ) -> DeleteStats {
     let mut stats = DeleteStats::default();
     if !target.exists() {
         return stats;
     }
 
-    if preserve_root && target.is_dir() {
+    if opts.preserve_root && target.is_dir() {
         let Ok(entries) = fs::read_dir(target) else {
             stats.skipped_items += 1;
             return stats;
         };
         for entry in entries.flatten() {
-            let child_stats = remove_single_validated_item(
-                ctx,
-                run_id,
-                command,
-                &entry.path(),
-                method,
-                dry_run,
-                whitelist,
-            );
+            let child_stats = remove_single_validated_item(ctx, &entry.path(), opts);
             stats.freed_bytes += child_stats.freed_bytes;
             stats.processed_items += child_stats.processed_items;
             stats.skipped_items += child_stats.skipped_items;
@@ -428,24 +424,27 @@ pub fn execute_delete_funnel(
         return stats;
     }
 
-    remove_single_validated_item(ctx, run_id, command, target, method, dry_run, whitelist)
+    remove_single_validated_item(ctx, target, opts)
 }
 
 fn remove_single_validated_item(
     ctx: &SafetyContext,
-    run_id: &str,
-    command: &str,
     item_path: &Path,
-    method: CleanupMethod,
-    dry_run: bool,
-    whitelist: &[String],
+    opts: &DeleteOptions<'_>,
 ) -> DeleteStats {
     let mut stats = DeleteStats::default();
 
-    if let Err(err) = validate_path_for_deletion(item_path, whitelist) {
+    if let Err(err) = validate_path_for_deletion(item_path, opts.whitelist) {
         stats.skipped_items += 1;
-        if !dry_run {
-            ctx.append_operation_log(run_id, command, "skipped", 0, item_path, &err.to_string());
+        if !opts.dry_run {
+            ctx.append_operation_log(
+                opts.run_id,
+                opts.command,
+                "skipped",
+                0,
+                item_path,
+                &err.to_string(),
+            );
         }
         return stats;
     }
@@ -453,13 +452,13 @@ fn remove_single_validated_item(
     let (item_bytes, file_count) = measure_path_bytes(item_path);
     let counted_units = file_count.max(1);
 
-    if dry_run {
+    if opts.dry_run {
         stats.freed_bytes += item_bytes;
         stats.processed_items += counted_units;
         return stats;
     }
 
-    let outcome = match method {
+    let outcome = match opts.method {
         CleanupMethod::RecycleBin => trash::delete(item_path).map_err(|e| e.to_string()),
         CleanupMethod::Permanent => {
             let meta = fs::symlink_metadata(item_path);
@@ -475,11 +474,18 @@ fn remove_single_validated_item(
         Ok(()) => {
             stats.freed_bytes += item_bytes;
             stats.processed_items += counted_units;
-            let action = match method {
+            let action = match opts.method {
                 CleanupMethod::RecycleBin => "recycled",
                 CleanupMethod::Permanent => "removed",
             };
-            ctx.append_operation_log(run_id, command, action, item_bytes, item_path, "ok");
+            ctx.append_operation_log(
+                opts.run_id,
+                opts.command,
+                action,
+                item_bytes,
+                item_path,
+                "ok",
+            );
         }
         Err(reason) => {
             // Locked/in-use temp files on Windows report sharing violations; treat as skipped rather than fatal.
@@ -491,8 +497,8 @@ fn remove_single_validated_item(
             {
                 stats.skipped_items += 1;
                 ctx.append_operation_log(
-                    run_id,
-                    command,
+                    opts.run_id,
+                    opts.command,
                     "skipped",
                     0,
                     item_path,
@@ -500,7 +506,14 @@ fn remove_single_validated_item(
                 );
             } else {
                 stats.failed_items += 1;
-                ctx.append_operation_log(run_id, command, "failed", 0, item_path, &reason);
+                ctx.append_operation_log(
+                    opts.run_id,
+                    opts.command,
+                    "failed",
+                    0,
+                    item_path,
+                    &reason,
+                );
             }
         }
     }
@@ -573,13 +586,15 @@ mod tests {
 
         let stats = execute_delete_funnel(
             &ctx,
-            "clean-test",
-            "clean",
             &cache_dir,
-            true,
-            CleanupMethod::Permanent,
-            true,
-            &[],
+            &DeleteOptions {
+                run_id: "clean-test",
+                command: "clean",
+                preserve_root: true,
+                method: CleanupMethod::Permanent,
+                dry_run: true,
+                whitelist: &[],
+            },
         );
 
         assert_eq!(stats.freed_bytes, 2048);
@@ -601,13 +616,15 @@ mod tests {
 
         let stats = execute_delete_funnel(
             &ctx,
-            "clean-live",
-            "clean",
             &cache_dir,
-            true,
-            CleanupMethod::Permanent,
-            false,
-            &[],
+            &DeleteOptions {
+                run_id: "clean-live",
+                command: "clean",
+                preserve_root: true,
+                method: CleanupMethod::Permanent,
+                dry_run: false,
+                whitelist: &[],
+            },
         );
 
         assert_eq!(stats.freed_bytes, 10);

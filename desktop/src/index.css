@@ -2,14 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+:root,
+:root[data-theme="dark"] {
   color-scheme: dark;
   --bg-base: #0F1117;
   --bg-surface: #181B24;
+  --bg-surface-subtle: #13161F;
   --bg-elevated: #222634;
   --border-subtle: #2A2F3F;
+  --border-hover: #3B4258;
   --primary: #10B981;
   --primary-hover: #059669;
+  --primary-fg: #06130E;
   --accent-blue: #3B82F6;
   --warning: #F59E0B;
   --danger: #EF4444;
@@ -19,9 +23,34 @@
 
   /* Hairline host surface alignment */
   --ground: #0F1117;
-  --ink: #F3F4F6;
+  --ink: #E5E7EB;
   --muted: #6B7280;
   --line: #2A2F3F;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-base: #F4F6F9;
+  --bg-surface: #FFFFFF;
+  --bg-surface-subtle: #EEF2F6;
+  --bg-elevated: #E5EBF2;
+  --border-subtle: #D8E0EA;
+  --border-hover: #BAC6D6;
+  --primary: #059669;
+  --primary-hover: #047857;
+  --primary-fg: #FFFFFF;
+  --accent-blue: #2563EB;
+  --warning: #D97706;
+  --danger: #DC2626;
+  --text-primary: #111827;
+  --text-secondary: #4B5563;
+  --text-muted: #6B7280;
+
+  /* Hairline host surface alignment */
+  --ground: #FFFFFF;
+  --ink: #1F2937;
+  --muted: #6B7280;
+  --line: #D8E0EA;
 }
 
 * {
@@ -35,6 +64,7 @@ body {
   color: var(--text-primary);
   font-family: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 .font-mono-tabular {
@@ -42,7 +72,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Sync Hairline active highlight stroke with Mole Emerald on our dark plate */
+/* Sync Hairline active highlight stroke with Mole Emerald */
 [data-hairline="strata"] svg {
   display: block;
   width: 100%;
@@ -50,15 +80,146 @@ body {
 }
 
 [data-hairline="strata"] .hi {
-  stroke: #10B981 !important;
+  stroke: var(--primary) !important;
 }
 
 [data-hairline="strata"] .dot:not(.m):not(.off) {
-  fill: #10B981 !important;
-  stroke: #10B981 !important;
+  fill: var(--primary) !important;
+  stroke: var(--primary) !important;
 }
 
-/* Subtle custom scrollbars for dense inspection lists */
+/* Motion & Scan / Cleanup Effects */
+@keyframes mole-view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mole-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mole-radar-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mole-pulse-ring {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes mole-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes mole-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  70% {
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes mole-sweep-delete {
+  0% {
+    transform: translateX(-10%) scaleX(0.6);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translateX(40%) scaleX(1.1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(110%) scaleX(0.6);
+    opacity: 0.2;
+  }
+}
+
+.animate-view-enter {
+  animation: mole-view-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-row-in {
+  animation: mole-row-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-radar-spin {
+  animation: mole-radar-spin 2.4s linear infinite;
+}
+
+.animate-pulse-ring {
+  animation: mole-pulse-ring 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-shimmer {
+  animation: mole-shimmer 1.5s ease-in-out infinite;
+}
+
+.animate-pop-in {
+  animation: mole-pop-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-sweep-delete {
+  animation: mole-sweep-delete 1.1s ease-in-out infinite;
+}
+
+:root[data-animations="off"] .animate-view-enter,
+:root[data-animations="off"] .animate-row-in,
+:root[data-animations="off"] .animate-radar-spin,
+:root[data-animations="off"] .animate-pulse-ring,
+:root[data-animations="off"] .animate-shimmer,
+:root[data-animations="off"] .animate-pop-in,
+:root[data-animations="off"] .animate-sweep-delete {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-view-enter,
+  .animate-row-in,
+  .animate-radar-spin,
+  .animate-pulse-ring,
+  .animate-shimmer,
+  .animate-pop-in,
+  .animate-sweep-delete {
+    animation: none !important;
+  }
+}
+
+/* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -69,10 +230,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2A2F3F;
+  background: var(--border-subtle);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3B4258;
+  background: var(--border-hover);
 }
